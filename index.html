@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>卡貝斯顧客回饋殿堂</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap');
+        :root{--color-background:#121212;--color-surface:#1e1e1e;--color-primary:#e50914;--color-text-primary:#ffffff;--color-text-secondary:#b3b3b3;--color-border:#333333;}
+        *{margin:0;padding:0;box-sizing:border-box;}
+        body{font-family:'Noto Sans TC',sans-serif;background-color:var(--color-background);color:var(--color-text-primary);display:flex;justify-content:center;align-items:center;min-height:100vh;overflow-x:hidden;}
+        .background-image{position:fixed;top:0;left:0;width:100%;height:100%;background-image:url('background.jpg');background-size:cover;background-position:center;opacity:0.15;z-index:-1;}
+        .container{width:100%;max-width:500px;margin:20px;padding:30px;background-color:rgba(30,30,30,0.9);border-radius:12px;border:1px solid var(--color-border);box-shadow:0 10px 30px rgba(0,0,0,0.5);backdrop-filter:blur(10px);}
+        .page{display:none;animation:fadeIn 0.8s ease-in-out;}
+        .page.active{display:block;}
+        @keyframes fadeIn{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:translateY(0);}}
+        .header{text-align:center;margin-bottom:30px;}
+        .header img{max-width:150px;margin-bottom:15px;}
+        .header h1{font-size:1.8rem;font-weight:700;margin-bottom:5px;}
+        .header p{font-size:1rem;color:var(--color-text-secondary);}
+        .progress-bar{width:100%;background-color:var(--color-border);border-radius:5px;height:8px;margin-bottom:30px;overflow:hidden;}
+        .progress-bar-inner{width:0%;height:100%;background-color:var(--color-primary);border-radius:5px;transition:width 0.5s ease;}
+        .feedback-section{margin-bottom:35px;}
+        .feedback-section h2{font-size:1.2rem;margin-bottom:15px;font-weight:500;border-left:3px solid var(--color-primary);padding-left:10px;}
+        .tag-container{display:flex;flex-wrap:wrap;gap:10px;}
+        .tag{background-color:var(--color-border);color:var(--color-text-secondary);padding:8px 15px;border-radius:20px;cursor:pointer;transition:background-color .3s,color .3s;border:1px solid transparent;}
+        .tag.selected{background-color:var(--color-primary);color:var(--color-text-primary);border-color:var(--color-primary);}
+        textarea{width:100%;background-color:var(--color-background);border:1px solid var(--color-border);border-radius:8px;padding:12px;color:var(--color-text-primary);font-size:1rem;min-height:100px;resize:vertical;}
+        textarea:focus{outline:none;border-color:var(--color-primary);}
+        .btn{display:block;width:100%;padding:15px;font-size:1.1rem;font-weight:700;color:var(--color-text-primary);background-color:var(--color-primary);border:none;border-radius:8px;cursor:pointer;text-align:center;text-decoration:none;transition:background-color .3s,transform .2s;position:relative;}
+        .btn:hover:not(:disabled){background-color:#c40812;transform:translateY(-2px);}
+        .btn:disabled{background-color:var(--color-border);cursor:not-allowed;}
+        .thank-you-content{text-align:center;}
+        .thank-you-content .icon{font-size:4rem;color:var(--color-primary);margin-bottom:20px;}
+        .social-links{margin:30px 0;display:flex;flex-direction:column;gap:15px;}
+        .social-btn{display:flex;align-items:center;justify-content:center;gap:10px;padding:12px;border-radius:8px;text-decoration:none;font-weight:500;transition:transform .2s;}
+        .social-btn:hover{transform:translateY(-2px);}
+        .line-btn{background-color:#06C755;color:white;}
+        .fb-btn{background-color:#1877F2;color:white;}
+        .map-container{border-radius:8px;overflow:hidden;border:1px solid var(--color-border);margin-top:40px;}
+        .map-container iframe{width:100%;height:250px;border:0;}
+        .contact-info{text-align:center;margin-top:20px;color:var(--color-text-secondary);font-size:.9rem;line-height:1.6;}
+        .mute-btn{position:fixed;bottom:20px;right:20px;width:40px;height:40px;background-color:rgba(0,0,0,0.5);color:white;border:1px solid var(--color-border);border-radius:50%;cursor:pointer;display:flex;justify-content:center;align-items:center;font-size:1.2rem;z-index:100;}
+    </style>
+</head>
+<body>
+    <div class="background-image"></div>
+    <div class="container">
+        
+        <div id="welcome-page" class="page active">
+            <div class="header">
+                <img src="LOGO.JPG" alt="卡貝斯 Logo">
+                <h1>感謝您的光臨</h1>
+                <p>誠摯邀請您花費 30 秒，與我們分享您的寶貴意見</p>
+            </div>
+            <button id="start-btn" class="btn">開始提供回饋</button>
+        </div>
+
+        <div id="feedback-page" class="page">
+            <form id="feedback-form">
+                <div class="header">
+                    <h2>服務體驗回饋</h2>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-bar-inner"></div>
+                </div>
+                <div class="feedback-section-container">
+                    <div class="feedback-section" data-step="1">
+                        <h2>1/2. 哪些地方讓您印象深刻？ (可複選)</h2>
+                        <div class="tag-container" data-name="tags">
+                            <span class="tag">#服務親切</span>
+                            <span class="tag">#技術一流</span>
+                            <span class="tag">#環境舒適</span>
+                            <span class="tag">#解說詳細</span>
+                            <span class="tag">#效率很高</span>
+                            <span class="tag">#物超所值</span>
+                        </div>
+                    </div>
+                    <div class="feedback-section" data-step="2" style="display:none;">
+                        <h2>2/2. 您的任何建議，是我們進步的最大動力！</h2>
+                        <textarea name="suggestion" placeholder="請在此輸入您的寶貴建議... (選填)"></textarea>
+                    </div>
+                </div>
+                <button type="button" id="next-btn" class="btn">下一步</button>
+                <button type="submit" id="submit-btn" class="btn" style="display: none;">提交回饋</button>
+            </form>
+        </div>
+
+        <div id="thank-you-page" class="page">
+            <div class="thank-you-content">
+                <div class="icon">✓</div>
+                <h1>感謝您的寶貴回饋！</h1>
+                <p>您的意見是我們最珍視的資產，期待再次為您服務。</p>
+                <div class="social-links">
+                    <a href="https://lin.ee/6lzyfo0" target="_blank" class="social-btn line-btn">加入 LINE 好友，接收專屬優惠！</a>
+                    <a href="https://www.facebook.com/urcarbath?locale=zh_TW" target="_blank" class="social-btn fb-btn">追蹤 FB 粉專，掌握最新動態！</a>
+                </div>
+                <div class="map-container">
+                    <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3616.49503378523!2d121.46338837602337!3d24.98327293931326!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x346802e079942d71%3A0x6b442d1911957d3!2z5Y2w6Lef5pav6LGG6LuK6Xa3576p6KiI5bqX!5e0!3m2!1szh-TW!2stw!4v1700000000000" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+                </div>
+                 <div class="contact-info">
+                    <p>營業時間：週一至週六 10:00 - 19:00</p>
+                    <p>預約專線：0966 466 060</p>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <audio id="bg-music" loop><source src="background-music.mp3" type="audio/mpeg"></audio>
+    <div id="mute-btn" class="mute-btn">🔈</div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // !========== 請將您複製的 Google Apps Script 網址貼在下方引號中 ==========!
+            const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbz7gvh7IacbOjBiYgWYcChiOpSlxcnZ3nGlhnyG7kvTW_nS0Bj8aogZZXKScZG_M2UP/exec'; 
+            // !========================================================================!
+            
+            const pages = document.querySelectorAll('.page');
+            const startBtn = document.getElementById('start-btn');
+            const nextBtn = document.getElementById('next-btn');
+            const submitBtn = document.getElementById('submit-btn');
+            const muteBtn = document.getElementById('mute-btn');
+            const bgMusic = document.getElementById('bg-music');
+            const form = document.getElementById('feedback-form');
+            const progressBar = document.querySelector('.progress-bar-inner');
+            const feedbackSections = document.querySelectorAll('.feedback-section');
+            const tags = document.querySelectorAll('.tag');
+
+            let currentStep = 1;
+            const totalSteps = 2;
+            let isMusicPlaying = false;
+            
+            function showPage(pageId) {
+                pages.forEach(page => page.classList.remove('active'));
+                document.getElementById(pageId).classList.add('active');
+            }
+            
+            function updateUI() {
+                progressBar.style.width = `${(currentStep - 1) / totalSteps * 100}%`;
+                feedbackSections.forEach(section => {
+                    section.style.display = parseInt(section.dataset.step) === currentStep ? 'block' : 'none';
+                });
+                if (currentStep === totalSteps) {
+                    progressBar.style.width = `100%`;
+                    nextBtn.style.display = 'none';
+                    submitBtn.style.display = 'block';
+                } else {
+                    nextBtn.style.display = 'block';
+                    submitBtn.style.display = 'none';
+                }
+            }
+            
+            function playMusic() {
+                if (!isMusicPlaying) {
+                    bgMusic.play().then(() => { isMusicPlaying = true; }).catch(e => {});
+                }
+            }
+
+            startBtn.addEventListener('click', () => {
+                playMusic();
+                showPage('feedback-page');
+                updateUI();
+            });
+            
+            nextBtn.addEventListener('click', () => {
+                if (currentStep < totalSteps) { currentStep++; updateUI(); }
+            });
+
+            form.addEventListener('submit', (e) => {
+                e.preventDefault();
+                submitBtn.disabled = true;
+                submitBtn.textContent = '傳送中...';
+
+                const selectedTags = Array.from(document.querySelectorAll('.tag.selected')).map(t => t.textContent);
+                const suggestion = form.querySelector('textarea[name="suggestion"]').value;
+                
+                const data = { tags: selectedTags, suggestion: suggestion };
+
+                fetch(SCRIPT_URL, {
+                    method: 'POST',
+                    mode: 'cors',
+                    cache: 'no-cache',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-t' }, // Changed to text/plain for Apps Script simplicity
+                    body: JSON.stringify(data)
+                })
+                .then(res => res.json())
+                .then(data => {
+                    console.log('Success:', data);
+                    showPage('thank-you-page');
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    alert('傳送失敗，請稍後再試。');
+                })
+                .finally(() => {
+                    submitBtn.disabled = false;
+                    submitBtn.textContent = '提交回饋';
+                });
+            });
+
+            muteBtn.addEventListener('click', () => {
+                bgMusic.muted = !bgMusic.muted;
+                muteBtn.textContent = bgMusic.muted ? '🔇' : '🔈';
+            });
+            
+            tags.forEach(tag => {
+                tag.addEventListener('click', () => { tag.classList.toggle('selected'); });
+            });
+        });
+    </script>
+</body>
+</html>
